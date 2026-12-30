@@ -127,7 +127,8 @@ def ternary(d, a, b, p):
     if d < 100 or not (0 <= a <= 12 and 0 <= p <= d and b >= 2*p):
         return False
     assert a*tangent(3,d) + 3*b == size(3,d)
-    for e in range(d, d-12, -1):
+    unused = 0
+    for e in range(d, d-10, -1):
         h = (e+2)//2 - a
         z = 1-e%2
         k = min(p, (h-2*z)//2)
@@ -135,10 +136,12 @@ def ternary(d, a, b, p):
         assert 2*(a+h)-z == e+1
         b -= h
         p -= k
-        assert a*tangent(3,e-1) + 3*b + h+z <= size(3,e-1)
+        unused += h+z
+        assert a*tangent(3,e-1) + 3*b + unused == size(3,e-1)
     assert p == 0
-    room = size(3,d-12) - a*tangent(3,d-12)
-    assert room >= 3*b and room - 3*(b-1) > 2*tangent(3,d-12)
+    room = size(3,d-10) - a*tangent(3,d-10)
+    assert room-3*b == unused == 5*d-10-10*a
+    assert unused > 2*tangent(3,d-10)
     return True
 
 
@@ -199,7 +202,7 @@ def tail_spots(n, d, w=None):
             q = (-delta) % 4
             p = (delta-11*q)//4
         else:
-            assert abs(E) >= 3
+            assert abs(E) > 3
             p, q = (delta+(3 if E < 0 else 0))//4, 0
         e = delta-4*p-11*q
         assert min(E, 0) <= e <= max(E, 0)
@@ -652,7 +655,7 @@ def octal_ranks(n, d, seed):
 
 
 def staged():
-    """All 481 requested pairs. This starting set is not a theorem hypothesis."""
+    """A fixed regression set, separate from the exhaustive domain."""
     low = {
         4: "23-174 176-177 179 181-185 187-188 193-196 198 200-204 206 208-210 212-215 218-220 222-223 228 246",
         5: "14-37 39-40",
@@ -691,14 +694,14 @@ def check_matrix(P):
     if (n,d)==(6,11):
         assert P==State(6,11,78) and target==4368
         assert octal_ranks(6,11,237)==(4368,4368)
-        return "integer via F8"
+        return "integer via F8", 237
     if n>=10:
         for seed in ([6] if (n,d)==(12,5) else range(1,17)):
             if binary(P,seed)==target:
-                return "integer via F2"
+                return "integer via F2", seed
     else:
         if mersenne_rank(P,1)==target:
-            return "prime 8191"
+            return "prime 8191", 1
     raise AssertionError(("no witness", P, target))
 
 
@@ -721,6 +724,7 @@ def decode(P,T,R,first):
         assert R==State(n,d-1,T.b+int(0<T.u<=2),w=T.g,y=int(T.u>2))
         free = d*T.a
         extra = s(n,d-1)-(s(n,d)-s(q,d-T.u)) if T.u else 0
+        assert extra == ((d-1-T.u)*(n-2) if T.u else 0)
     else:
         assert n>=4 and d>=4
         t,ell = T.a,T.z
@@ -734,6 +738,7 @@ def decode(P,T,R,first):
                         g=g,h=forced if d>=5 else (),y=y if not u else int(u>1))
         free = d*t+j+ell+2*k
         extra = s(n,d-1)-s(n,d-u) if u else 0
+        assert extra == ((u-1)*(n-1) if u else 0)
     assert R.cost()>=extra>=0 and T.cost()+R.cost()-extra+free==P.cost()
     assert (min(T.cost(),N(q,d)) + min(R.cost()-extra+free,N(n,d-1))
             == min(P.cost(),N(n,d)))
@@ -802,7 +807,7 @@ def reaches_matrix(P):
 
 
 def route(derivation):
-    """Reproduce one case-sensitive symbol in the OBSTRUCTION.md ledger."""
+    """Classify a staged first cut and flag any matrix descendant."""
     if derivation[0]=="direct":
         return "D"
     _,T,R = derivation
@@ -810,7 +815,8 @@ def route(derivation):
     return label.lower() if reaches_matrix(T) or reaches_matrix(R) else label
 
 
-def main():
+def main(witnesses=None):
+    """Return the recursive derivations and optionally collect matrix witnesses."""
     assert all(8191%i for i in range(2,91))
     assert N(4,6000)>=4*10*6000**2*25
     assert N(5,6000)>=5*50*6000**2*36
@@ -873,20 +879,31 @@ def main():
             checked[n,d,r] = result
     assert min(quadratic_slacks)==4 and len(quadratic_slacks)==202
     assert len(checked)==1628 and len(seen)==73216 and len(leaves)==150
+    assert dict(counts)==dict(cut=28767, binary=23607, contain=12303, margin=5628,
+                              promote=19, ordinary=1216, powers=1326, cubic=202, matrix=148)
+    assert leaves-seen=={State(6,11,78), State(12,5,78)}
+    assert len(leaves & seen)==148 and max(N(Q.n,Q.d) for Q in leaves & seen)<=2925
     print("Distinct critical-rank tests",len(checked),"auxiliary states",len(seen))
     print("Auxiliary rules",sorted(counts.items()),flush=True)
-    fields = Counter(check_matrix(Q) for Q in sorted(leaves))
-    assert sorted(fields.values())==[1,47,102]
+    fields = Counter()
+    for Q in sorted(leaves):
+        field, seed = check_matrix(Q)
+        fields[field] += 1
+        if witnesses is not None:
+            witnesses.append(dict(state=Q._asdict(), field=field, seed=seed,
+                                  rank=min(Q.cost(),N(Q.n,Q.d))))
+    assert dict(fields)=={"integer via F2":102, "integer via F8":1, "prime 8191":47}
     print("Reconstructed matrices",len(leaves),sorted(fields.items()))
     assert all((n,d,r) in checked for n,d in pending for r in roots(n,d))
-    assert all((n,d,r) in checked for n,d in initial for r in roots(n,d))
+    remaining = {(n,d) for n,d in initial
+                 if any((n,d,r) not in checked for r in roots(n,d))}
+    assert not remaining
     symbols = Counter(route(checked[n,d,r]) for n,d in initial for r in roots(n,d))
     assert symbols==dict(O=445,o=84,E=210,e=127,G=10,g=8,J=35,j=14,D=1)
     print("Staged rank routes",sorted(symbols.items()))
-    # To inspect the full ledger after replay, call main() and examine its return value.
     print("Staged formats",len(initial),"with",sum(len(roots(*p)) for p in initial),
-          "critical-rank tests. Remaining 0 / 481.")
-    print("All finite cases and boundary checks passed.")
+          f"critical-rank tests. Remaining {len(remaining)} / {len(initial)}.")
+    print("Finite domain exhausted. Sampled analytic chains verified.")
     return checked
 
 

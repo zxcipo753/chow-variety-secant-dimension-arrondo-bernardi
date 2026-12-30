@@ -3,7 +3,7 @@
 Qian Peng and Peiwei Wu · December 30, 2026  
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Verification code](verify.py)
+[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Verification code](verify.py) · [All published versions on Zenodo](https://doi.org/10.5281/zenodo.25801263)
 
 ## Result
 
@@ -19,28 +19,43 @@ $$
 
 Projective dimension is one less. The defective cases are exactly $d=2$ with $2\le r<n/2$. This resolves the conjecture of Arrondo and Bernardi in the formulation of Torrance.
 
+Lemma 2.1 allows prescribed multiplicities and one cofactor per chosen direction. Lemma 2.3 bounds codimension in terms of the intersection dimension, with equality in the single-family bound for quadrics. The proof treats ternary quartics and quintics by binary interpolation and uses ten restrictions at the ternary endpoint.
+
 ## Reproducing the calculation
 
-Use Python 3.8 or later with the standard library and assertions enabled. From the directory containing `verify.py`, run
+The reference run used CPython 3.8.10 with the standard library and assertions enabled. From the directory containing `verify.py`, run
 
 ```sh
 OMP_NUM_THREADS=1 python3 -I -B -W error verify.py
 ```
 
-The program constructs its own lists of formats, induction steps and matrices. It needs no external data or network access. A successful run exits with status zero and ends with `All finite cases and boundary checks passed.`
+The program constructs its own lists of formats, induction steps and matrices. It needs no external data or network access. A successful run exits with status zero and ends with `Finite domain exhausted. Sampled analytic chains verified.`
 
 | Calculation | Formats | Scope |
 | --- | ---: | --- |
 | Finite domain in Section 8 | 193,668 | Both critical ranks, counting an integral quotient once |
 | First calculation | 192,836 | Exact trace counts and insertion inequalities |
 | Second calculation | 835 | The remaining 832 formats and three overlaps, with 1,628 distinct critical-rank tests |
-| Separately enumerated subset | 481 | All 934 critical-rank tests pass, leaving 0 of 481 unresolved |
 
 The second calculation checks 73,216 distinct auxiliary states. Its 148 auxiliary matrices and two full differentials all attain their target ranks. Of the 150 matrices, 47 use the prime 8191, 102 use binary reduction and one uses the eight-element field. Section 10.2 gives the integer lift for the last case.
 
 Sections 1–7 prove the geometric lemmas, the ternary endpoint and the uniform estimates for unbounded parameters. The script checks sample chains of those estimates and exhausts the finite domain. Sections 8–10 explain the mathematical meaning of each numerical test. The script does not formalize the geometric arguments or the uniform estimates.
 
-For the per-rank derivations, `main()` returns a dictionary indexed by $(n,d,r)$. In the 481-format summary, `O` denotes ordinary products, `E` a multiple projection, `G` quadratic groups, `J` both constructions and `D` a direct differential. Lowercase symbols indicate a matrix in a descendant state. The dictionary and the printed counts are generated in memory.
+The return value of `main()` is a dictionary indexed by the 1,628 recursive triples $(n,d,r)$. To collect the 150 successful matrix evaluations in memory, pass an empty list as `main(witnesses=records)`. Each entry records the state, field, seed and verified rank. The rank test uses the actual generated columns on each run.
+
+### Regression cases
+
+The fixed list in `staged()` contains 481 formats. Of these, 478 occur among the 832 deferred formats. The other three, $(6,53)$, $(6,55)$ and $(6,59)$, also pass the first calculation. The union has 835 formats. The proof of coverage starts from the full domain in Section 8.
+
+All 934 critical ranks in the regression set pass. A lowercase symbol marks a calculation with a matrix among the descendants of its first cut. The direct differential has no descendants.
+
+| First cut | No matrix below | Matrix below | Total |
+| --- | ---: | ---: | ---: |
+| Ordinary products (`O`, `o`) | 445 | 84 | 529 |
+| Multiple projection (`E`, `e`) | 210 | 127 | 337 |
+| Quadratic groups (`G`, `g`) | 10 | 8 | 18 |
+| Both constructions (`J`, `j`) | 35 | 14 | 49 |
+| Direct differential (`D`) | — | — | 1 |
 
 ## Building and checking the archive
 
@@ -50,7 +65,7 @@ Compile the self-contained LaTeX source with Tectonic.
 tectonic -X compile main.tex
 ```
 
-The [SHA-256 manifest](SHA256SUMS.txt) covers the distributed PDF, LaTeX source, verifier, citation file and this README. To check the original files before rebuilding, run
+The [SHA-256 manifest](SHA256SUMS.txt) covers the distributed PDF, LaTeX source, verifier, both metadata files and this README. To check the original files before rebuilding, run
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt

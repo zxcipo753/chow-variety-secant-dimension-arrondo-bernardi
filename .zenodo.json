@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-30",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -16,7 +16,7 @@
       "affiliations": []
     }
   ],
-  "description": "Every secant variety of the Chow variety of completely decomposable complex forms has the expected dimension in every degree other than two. In degree two the affine cone over the rth secant consists of symmetric matrices of rank at most 2r. For n variables, defectivity occurs precisely when 2 ≤ r < n/2 in degree two. The proof uses restriction of tangent spaces, interpolation for cofactor products and exact rank computations in a finite range.",
+  "description": "For split forms of degree d in n complex variables, the rth secant of the Chow variety has the expected dimension except when d = 2 and 2 ≤ r < n/2. For quadrics its affine cone consists of symmetric matrices of rank at most 2r. The proof uses restriction of tangent spaces, interpolation for cofactors and exact finite rank computations. This revision extends cofactor interpolation to prescribed multiplicities, sharpens the insertion bound in terms of the intersection dimension and shortens the ternary descent to ten restrictions.",
   "keywords": [
     "Chow varieties",
     "secant varieties",
