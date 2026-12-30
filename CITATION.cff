@@ -1,0 +1,21 @@
+cff-version: "1.2.0"
+message: "Please cite this work when using the manuscript or its accompanying verification code."
+type: software
+title: "Secants of Chow varieties of split forms and the quadratic exception"
+authors:
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/zxcipo753/chow-variety-secant-dimension-arrondo-bernardi"
+keywords:
+  - Chow varieties
+  - secant varieties
+  - completely decomposable forms
+  - nondefectivity
+  - interpolation

@@ -1,0 +1,28 @@
+{
+  "title": "Secants of Chow varieties of split forms and the quadratic exception",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-30",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "Every secant variety of the Chow variety of completely decomposable complex forms has the expected dimension in every degree other than two. In degree two the affine cone over the rth secant consists of symmetric matrices of rank at most 2r. For n variables, defectivity occurs precisely when 2 ≤ r < n/2 in degree two. The proof uses restriction of tangent spaces, interpolation for cofactor products and exact rank computations in a finite range.",
+  "keywords": [
+    "Chow varieties",
+    "secant varieties",
+    "completely decomposable forms",
+    "nondefectivity",
+    "interpolation"
+  ],
+  "language": "eng"
+}
