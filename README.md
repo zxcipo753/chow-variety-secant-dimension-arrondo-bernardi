@@ -72,3 +72,7 @@ shasum -a 256 -c SHA256SUMS.txt
 ```
 
 The PDF creation timestamp may change on recompilation. The [citation metadata](CITATION.cff) records the release and repository.
+
+## Version note
+
+Version `1.0.2` (preserving the original first-release date December 30, 2026) streamlines the specialization and tangent-column separation proofs and polishes the exposition while leaving every formal theorem statement and `verify.py` unchanged.
