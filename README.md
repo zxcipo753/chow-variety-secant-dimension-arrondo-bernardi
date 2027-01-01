@@ -57,6 +57,20 @@ All 934 critical ranks in the regression set pass. A lowercase symbol marks a ca
 | Both constructions (`J`, `j`) | 35 | 14 | 49 |
 | Direct differential (`D`) | — | — | 1 |
 
+## Formalization
+
+A companion Lean 4 archive (`chow-variety-secant-dimension-arrondo-bernardi-lean4-v103.tar.gz`, namespace `Chow`) is distributed with release `v1.0.3` under Lean `4.35.0` and Mathlib revision `56a00585`. It comprises 308 modules and 1,701 named declarations (1,056 theorems, 23 instances, and 622 definitions), with 35,582 declarations checked via `lean4export 3.1.0`, `nanoda`, and Lean kernel replay.
+
+The archive proves Lemmas 2.1, 2.3, 4.1, and 5.1, Corollary 2.2, and Propositions 6.1 and 7.1, together with Theorem 1.1 for $n=1,2$, $d=1,2$, both uniform ranges, and eleven kernel-checked differential-rank evaluation witnesses across six formats (`(3,3)`, `(3,4)`, `(3,5)`, `(4,3)`, `(4,4)`, `(5,3)`), as well as characteristic-zero full rank for the 150 representative `CaseNNN` matrices and numerical derivations for 835 formats (1,628 critical tests). The remaining domain `remainingFormat` ($n=3, d\ge 6$; $n=4, d\ge 5$; $n\ge 6, d=3$; and the remaining low-degree ranges) and the geometric instantiation of `bounded_second_stage` across the 835 formats remain open in Lean; see `SCOPE.md` inside the archive for the full inventory.
+
+Because the Lean archive unpacks directly into its target directory, extract it into a dedicated subdirectory before checking `SHA256SUMS` and running the offline verification scripts (`check_*.py`, `certificates.py`, and `check_scope.py ../main.tex`; note that `check_geometry.py` requires `python-flint` and `audit.py check LOGDIR RAW` operates on the uncompressed `.ndjson` export):
+
+```sh
+mkdir -p lean4 && tar -xzf chow-variety-secant-dimension-arrondo-bernardi-lean4-v103.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS)
+```
+
+Note that `verify.py` in this repository checks assertions and must be run with `OMP_NUM_THREADS=1 python3 -I -B -W error verify.py` (without `-O`).
+
 ## Building and checking the archive
 
 Compile the self-contained LaTeX source with Tectonic.
@@ -76,3 +90,5 @@ The PDF creation timestamp may change on recompilation. The [citation metadata](
 ## Version note
 
 Version `1.0.2` (preserving the original first-release date December 30, 2026) streamlines the specialization and tangent-column separation proofs and polishes the exposition while leaving every formal theorem statement and `verify.py` unchanged.
+
+Version `1.0.3` (preserving the original first-release date December 30, 2026) adds the companion Lean 4 archive (`chow-variety-secant-dimension-arrondo-bernardi-lean4-v103.tar.gz`) and documents its verified scope and verification commands while leaving all formal theorem statements and `verify.py` unchanged.

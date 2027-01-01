@@ -1813,8 +1813,48 @@ quadratic rank calculation gives the stated exception. Passing to
 projective space subtracts one in every case.
 \end{proof}
 
+\section*{Formalization}
+A companion Lean~4 archive in namespace~\texttt{Chow}, distributed with
+this release as
+\texttt{chow-\allowbreak variety-\allowbreak secant-\allowbreak dimension-\allowbreak arrondo-\allowbreak bernardi-\allowbreak lean4-\allowbreak v103.\allowbreak tar.\allowbreak gz},
+is built under Lean~4.35.0 and Mathlib revision~\texttt{56a00585}. The
+library comprises 308 modules and 1,701 named declarations (1,056
+theorems, 23 instances, and 622 definitions), with 35,582 declarations
+checked through \texttt{lean4export}~3.1.0, \texttt{nanoda}, and Lean
+kernel replay.
+
+Within the numbered results of this paper, the archive proves
+Lemmas~2.1, 2.3, 4.1, and~5.1, Corollary~2.2, and Propositions~6.1
+and~7.1. For Theorem~1.1, it proves the cases $n=1,2$ and $d=1,2$,
+both uniform ranges, and eleven kernel-checked differential-rank
+evaluation witnesses across six formats---$(3,3)$, $(3,4)$, $(3,5)$,
+$(4,3)$, $(4,4)$, and $(5,3)$---together with characteristic-zero
+full-rank proofs for the 150 representative \texttt{CaseNNN} matrices
+and numerical derivations for 835 formats (1,628 critical tests). The
+remaining domain \texttt{remainingFormat} ($n=3, d\ge 6$; $n=4, d\ge 5$;
+$n\ge 6, d=3$; and the remaining low-degree ranges) as well as the
+geometric instantiation of \texttt{bounded\_\allowbreak second\_\allowbreak stage}
+across the 835 formats remain open in Lean; see \texttt{SCOPE.md} inside
+the archive for the full theorem-by-theorem inventory.
+
+Running \texttt{verify.py} requires assertions enabled
+(\texttt{OMP\_NUM\_THREADS=1} \texttt{python3 -I -B -W error verify.py}).
+Because the Lean~4 archive unpacks directly into its target directory,
+extract it into a dedicated subdirectory before verifying
+\texttt{SHA256SUMS} and running the offline checks
+(\texttt{check\_*.py}, \texttt{certificates.py}, and
+\texttt{check\_\allowbreak scope.py ../main.tex}; note that
+\texttt{check\_\allowbreak geometry.py} requires \texttt{python-flint}
+and \texttt{audit.py check LOGDIR RAW} operates on the uncompressed
+\texttt{.ndjson} export):
+\begin{quote}\scriptsize\ttfamily
+mkdir -p lean4 \&\& tar -xzf \textbackslash\\
+\ \ chow-variety-secant-dimension-arrondo-bernardi-lean4-v103.tar.gz -C lean4 \&\& \textbackslash\\
+\ \ (cd lean4 \&\& shasum -a 256 -c SHA256SUMS)
+\end{quote}
+
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \clearpage
 \begin{thebibliography}{99}
